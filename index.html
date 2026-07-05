@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PYTHON QUEST — ROAD TO CS CMU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ================================================================
+   DESIGN TOKENS — Pixel Art RPG / Dark Fantasy Night
+   ================================================================ */
+:root{
+  --sky-1:#0a0618;
+  --sky-2:#150c2e;
+  --sky-3:#1f1240;
+  --panel-bg:#1b1330;
+  --panel-bg-2:#211838;
+  --ink:#000;
+  --edge-purple:#5a3fc0;
+  --edge-cyan:#2fb8c9;
+  --edge-gold:#c99a2e;
+  --edge-green:#2f9e5a;
+  --edge-red:#b03a4a;
+  --text-hi:#f3eeff;
+  --text-mid:#b6a9dd;
+  --text-dim:#7a6da3;
+
+  --c-purple:#7c4dff;
+  --c-cyan:#37d1e6;
+  --c-gold:#ffd23f;
+  --c-green:#3ddc84;
+  --c-red:#ff5d6c;
+  --c-blue:#4d9bff;
+
+  --font-pixel:'Press Start 2P', monospace;
+  --font-retro:'VT323', monospace;
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ scroll-behavior:smooth; }
+
+body{
+  font-family:var(--font-retro);
+  font-size:1.15rem;
+  color:var(--text-hi);
+  background:linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 55%, var(--sky-3) 100%);
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+  image-rendering:pixelated;
+}
+
+/* ---- night sky stars + pixel skyline ---- */
+.stars{
+  position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0.8;
+  background-image:
+    radial-gradient(2px 2px at 15% 20%, #fff, transparent),
+    radial-gradient(2px 2px at 75% 15%, #fff, transparent),
+    radial-gradient(1px 1px at 40% 45%, #fff, transparent),
+    radial-gradient(2px 2px at 90% 60%, #fff, transparent),
+    radial-gradient(1px 1px at 55% 8%, #fff, transparent),
+    radial-gradient(1px 1px at 8% 70%, #fff, transparent),
+    radial-gradient(1px 1px at 65% 80%, #fff, transparent),
+    radial-gradient(2px 2px at 25% 90%, #fff, transparent);
+  background-size:700px 700px;
+  animation:twinkle 4s steps(2) infinite alternate;
+}
+@keyframes twinkle{ from{opacity:0.55;} to{opacity:0.95;} }
+
+.skyline{
+  position:fixed; left:0; right:0; bottom:0; height:130px; z-index:0; pointer-events:none;
+  background:
+    linear-gradient(135deg, transparent 50%, #241a3d 50%) 0 0/70px 130px,
+    linear-gradient(45deg, transparent 50%, #241a3d 50%) 35px 0/70px 130px;
+  opacity:0.65;
+}
+
+a{ color:inherit; }
+::-webkit-scrollbar{ width:12px; }
+::-webkit-scrollbar-track{ background:var(--sky-1); }
+::-webkit-scrollbar-thumb{ background:var(--c-purple); border:2px solid #000; }
+
+/* ================================================================
+   PIXEL PANEL / BUTTON UTILITIES
+   ================================================================ */
+.pixel-panel{
+  background:var(--panel-bg);
+  border:4px solid #000;
+  box-shadow:0 0 0 3px var(--edge-purple, #5a3fc0), 6px 6px 0 0 rgba(0,0,0,0.55);
+  padding:22px;
+  position:relative;
+}
+.pixel-panel.edge-gold{ box-shadow:0 0 0 3px var(--edge-gold), 6px 6px 0 0 rgba(0,0,0,0.55); }
+.pixel-panel.edge-cyan{ box-shadow:0 0 0 3px var(--edge-cyan), 6px 6px 0 0 rgba(0,0,0,0.55); }
+.pixel-panel.edge-green{ box-shadow:0 0 0 3px var(--edge-green), 6px 6px 0 0 rgba(0,0,0,0.55); }
+.pixel-panel.edge-red{ box-shadow:0 0 0 3px var(--edge-red), 6px 6px 0 0 rgba(0,0,0,0.55); }
+
+.pixel-btn{
+  font-family:var(--font-pixel);
+  font-size:0.62rem;
+  line-height:1.5;
+  color:#fff;
+  background:var(--btn-bg, var(--c-purple));
+  border:none;
+  padding:13px 20px;
+  cursor:pointer;
+  box-shadow:0 5px 0 0 rgba(0,0,0,0.65), inset 0 0 0 2px rgba(255,255,255,0.18);
+  transition:transform 0.05s ease, box-shadow 0.05s ease;
+  letter-spacing:0.5px;
+}
+.pixel-btn:hover{ filter:brightness(1.12); }
+.pixel-btn:active{ transform:translateY(5px); box-shadow:0 0 0 0 rgba(0,0,0,0.65), inset 0 0 0 2px rgba(255,255,255,0.18); }
+.pixel-btn:disabled{ opacity:0.4; cursor:not-allowed; filter:grayscale(0.5); }
+.pixel-btn.gold{ --btn-bg:#e0a72e; }
+.pixel-btn.green{ --btn-bg:#2f9e5a; }
+.pixel-btn.red{ --btn-bg:#c1414f; }
+.pixel-btn.cyan{ --btn-bg:#2596a8; }
+.pixel-btn.ghost{ background:transparent; box-shadow:inset 0 0 0 3px rgba(255,255,255,0.25); }
+.pixel-btn.sm{ font-size:0.55rem; padding:9px 14px; }
+
+.section-title{
+  font-family:var(--font-pixel);
+  font-size:1rem;
+  color:var(--c-gold);
+  margin-bottom:8px;
+  text-shadow:2px 2px 0 #000;
+}
+.section-sub{ color:var(--text-mid); font-size:1.05rem; margin-bottom:22px; }
+
+.container{ position:relative; z-index:1; max-width:1200px; margin:0 auto; padding:28px 20px 60px; }
+
+.grid{ display:grid; gap:18px; }
+.grid-4{ grid-template-columns:repeat(4,1fr); }
+.grid-3{ grid-template-columns:repeat(3,1fr); }
+.grid-2{ grid-template-columns:1.4fr 1fr; }
+@media(max-width:980px){ .grid-4{grid-template-columns:repeat(2,1fr);} .grid-3{grid-template-columns:repeat(2,1fr);} .grid-2{grid-template-columns:1fr;} }
+@media(max-width:560px){ .grid-4{grid-template-columns:1fr;} .grid-3{grid-template-columns:1fr;} }
+
+/* ================================================================
+   HEADER
+   ================================================================ */
+header{
+  position:sticky; top:0; z-index:50;
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  padding:14px 24px;
+  background:rgba(10,6,24,0.88);
+  border-bottom:4px solid #000;
+  box-shadow:0 4px 0 0 var(--edge-purple);
+}
+.logo-box{ display:flex; flex-direction:column; }
+.logo-title{ font-family:var(--font-pixel); font-size:1.05rem; color:var(--c-gold); text-shadow:2px 2px 0 #000; }
+.logo-sub{ font-family:var(--font-pixel); font-size:0.5rem; color:var(--c-cyan); margin-top:4px; }
+
+nav{ display:flex; gap:8px; flex-wrap:wrap; }
+.nav-item{
+  font-family:var(--font-pixel); font-size:0.55rem; padding:10px 14px; cursor:pointer;
+  color:var(--text-mid); background:rgba(255,255,255,0.04); border:2px solid #000;
+  box-shadow:2px 2px 0 0 rgba(0,0,0,0.5);
+}
+.nav-item:hover{ color:#fff; }
+.nav-item.active{ color:#fff; background:var(--c-purple); }
+
+/* mini HUD stat strip under header */
+#miniHud{
+  display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+  padding:8px 24px; background:rgba(10,6,24,0.7); border-bottom:2px solid #000; font-size:0.95rem;
+  position:sticky; top:64px; z-index:49;
+}
+@media(max-width:700px){ #miniHud{ top:96px; } }
+.mini-stat{ display:flex; align-items:center; gap:6px; color:var(--text-mid); white-space:nowrap; }
+.mini-stat b{ color:var(--c-gold); font-family:var(--font-pixel); font-size:0.6rem; }
+.mini-hearts{ letter-spacing:2px; }
+
+/* ================================================================
+   VIEW SWITCHING
+   ================================================================ */
+.view{ display:none; }
+.view.active{ display:block; animation:viewIn 0.3s steps(6); }
+@keyframes viewIn{ from{opacity:0;} to{opacity:1;} }
+
+/* ================================================================
+   PLAYER PANEL
+   ================================================================ */
+.player-panel{ display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+.avatar-box{
+  width:84px; height:84px; flex-shrink:0;
+  background:linear-gradient(160deg, #3a2a66, #1c1338);
+  border:3px solid #000; box-shadow:0 0 0 2px var(--c-purple);
+  display:flex; align-items:center; justify-content:center; font-size:2.6rem;
+}
+.player-info{ flex:1; min-width:220px; }
+.player-name-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
+.player-name{ font-family:var(--font-pixel); font-size:1rem; color:#fff; }
+.player-rank-tag{ font-family:var(--font-pixel); font-size:0.5rem; color:#000; background:var(--c-gold); padding:5px 10px; }
+.player-level-tag{ font-family:var(--font-pixel); font-size:0.5rem; color:#fff; background:var(--c-blue); padding:5px 10px; }
+
+.pixel-bar{ height:16px; background:#000; border:2px solid #000; box-shadow:inset 0 0 0 2px #111; position:relative; overflow:hidden; margin-bottom:4px; }
+.pixel-bar-fill{ height:100%; background:repeating-linear-gradient(90deg, var(--c-cyan) 0 6px, #2196ad 6px 12px); transition:width 0.5s steps(10); }
+.pixel-bar-fill.exp{ background:repeating-linear-gradient(90deg, var(--c-purple) 0 6px, #5a34c9 6px 12px); }
+.pixel-bar-label{ font-size:0.85rem; color:var(--text-dim); }
+
+.player-currencies{ display:flex; gap:16px; margin-top:10px; flex-wrap:wrap; }
+.currency-chip{ font-family:var(--font-pixel); font-size:0.6rem; padding:8px 12px; background:#000; border:2px solid var(--c-gold); color:var(--c-gold); }
+.currency-chip.gem{ border-color:var(--c-cyan); color:var(--c-cyan); }
+.currency-chip.hp{ border-color:var(--c-red); color:var(--c-red); }
+
+/* ================================================================
+   MAIN LESSON CARD
+   ================================================================ */
+.lesson-card-head{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:14px; }
+.chapter-tag{ font-family:var(--font-pixel); font-size:0.85rem; color:var(--c-cyan); }
+.topic-list{ list-style:none; margin-top:14px; display:flex; flex-direction:column; gap:8px; }
+.topic-list li{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:10px 14px; background:rgba(255,255,255,0.04); border:2px solid #000; cursor:pointer;
+  font-size:1.05rem;
+}
+.topic-list li:hover{ background:rgba(124,77,255,0.18); }
+.topic-list li.done{ color:var(--c-green); }
+.topic-check{ font-family:var(--font-pixel); font-size:0.55rem; }
+
+.summary-box{ display:flex; flex-direction:column; gap:12px; height:100%; }
+.summary-select{
+  font-family:var(--font-retro); font-size:1.05rem; padding:10px; background:#0d0820; color:#fff;
+  border:2px solid #000; box-shadow:0 0 0 2px var(--c-cyan);
+}
+#summaryOutput{
+  flex:1; min-height:140px; background:rgba(0,0,0,0.35); border:2px solid #000; box-shadow:inset 0 0 0 2px #222;
+  padding:14px; font-size:1.05rem; color:var(--text-mid); line-height:1.5; white-space:pre-wrap;
+}
+.ai-loading{ color:var(--c-cyan); }
+
+/* ================================================================
+   LEVEL SELECT CARDS
+   ================================================================ */
+.level-card{ text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; }
+.level-monster{ font-size:3rem; }
+.level-name{ font-family:var(--font-pixel); font-size:0.7rem; color:#fff; }
+.level-desc{ font-size:1rem; color:var(--text-mid); }
+
+/* ================================================================
+   TOI PRACTICE CARDS
+   ================================================================ */
+.toi-card{ }
+.toi-title{ font-family:var(--font-pixel); font-size:0.75rem; color:var(--c-gold); margin-bottom:8px; }
+.toi-desc{ font-size:1rem; color:var(--text-mid); margin-bottom:14px; line-height:1.5; }
+.toi-sample{
+  display:none; margin-top:14px; padding:12px; background:rgba(0,0,0,0.35); border:2px solid #000;
+  font-size:1rem; color:var(--c-cyan); white-space:pre-wrap;
+}
+.toi-sample.show{ display:block; }
+
+/* ================================================================
+   RECENT ACTIVITY / LEADERBOARD
+   ================================================================ */
+.activity-list{ display:flex; flex-direction:column; gap:8px; }
+.activity-item{ display:flex; justify-content:space-between; gap:10px; padding:10px 12px; background:rgba(255,255,255,0.03); border:2px solid #000; font-size:1rem; }
+.activity-item .exp-gain{ color:var(--c-green); font-family:var(--font-pixel); font-size:0.55rem; white-space:nowrap; }
+
+.leaderboard-row{ display:flex; align-items:center; gap:14px; padding:10px 12px; background:rgba(255,255,255,0.03); border:2px solid #000; margin-bottom:8px; font-size:1.05rem; }
+.leaderboard-row.me{ background:rgba(124,77,255,0.25); border-color:var(--c-purple); }
+.lb-rank{ font-family:var(--font-pixel); font-size:0.7rem; width:34px; color:var(--c-gold); }
+.lb-name{ flex:1; }
+.lb-level{ color:var(--text-dim); font-size:0.9rem; }
+.lb-exp{ color:var(--c-cyan); font-family:var(--font-pixel); font-size:0.55rem; }
+
+/* ================================================================
+   LESSON READING PAGE
+   ================================================================ */
+.topic-block{ margin-bottom:16px; }
+.topic-block-head{
+  display:flex; justify-content:space-between; align-items:center; cursor:pointer;
+  padding:12px 16px; background:rgba(124,77,255,0.15); border:2px solid #000;
+  font-family:var(--font-pixel); font-size:0.65rem; color:#fff;
+}
+.topic-block-body{ display:none; padding:16px; background:rgba(0,0,0,0.25); border:2px solid #000; border-top:none; font-size:1.1rem; line-height:1.6; color:var(--text-mid); }
+.topic-block.open .topic-block-body{ display:block; }
+.topic-block.open .topic-block-head{ color:var(--c-cyan); }
+
+/* ---- NPC Wizard mentor (สอนเนื้อหา) ---- */
+.npc-row{ display:flex; align-items:flex-start; gap:14px; }
+.npc-avatar{
+  width:56px; height:56px; flex-shrink:0; font-size:2rem;
+  display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(160deg,#3a2a66,#1c1338); border:3px solid #000; box-shadow:0 0 0 2px var(--c-gold);
+}
+.npc-avatar.sm{ width:42px; height:42px; font-size:1.5rem; }
+.speech-bubble{
+  position:relative; flex:1; background:rgba(0,0,0,0.35); border:2px solid #000; box-shadow:inset 0 0 0 2px #2a1f4d;
+  padding:12px 16px; font-size:1.08rem; color:var(--text-hi); line-height:1.55;
+}
+.speech-bubble::before{
+  content:''; position:absolute; left:-10px; top:16px; width:0; height:0;
+  border-top:8px solid transparent; border-bottom:8px solid transparent; border-right:10px solid #000;
+}
+.npc-name{ font-family:var(--font-pixel); font-size:0.55rem; color:var(--c-gold); margin-bottom:8px; display:block; }
+.npc-intro-panel{ margin-bottom:20px; }
+
+.code-example{
+  position:relative; margin-top:12px; background:#0a0616; border:2px solid #000; box-shadow:inset 0 0 0 2px #221a3d;
+  padding:14px 16px; font-family:'JetBrains Mono', monospace; font-size:0.95rem; color:#b6ffcf; white-space:pre; overflow-x:auto;
+}
+.copy-btn{
+  position:absolute; top:8px; right:8px; font-family:var(--font-pixel); font-size:0.5rem;
+  padding:6px 10px; background:var(--c-purple); color:#fff; border:none; cursor:pointer;
+}
+
+.mini-quiz-q{ margin-bottom:18px; }
+.mini-quiz-q p{ font-size:1.15rem; margin-bottom:10px; color:var(--text-hi); }
+.mini-quiz-opts{ display:flex; flex-direction:column; gap:8px; }
+.mini-quiz-opt{
+  text-align:left; padding:10px 14px; background:rgba(255,255,255,0.04); border:2px solid #000; color:var(--text-hi);
+  cursor:pointer; font-size:1.05rem; font-family:var(--font-retro);
+}
+.mini-quiz-opt:hover{ background:rgba(124,77,255,0.2); }
+.mini-quiz-opt.correct{ background:rgba(61,220,132,0.25); border-color:var(--c-green); }
+.mini-quiz-opt.wrong{ background:rgba(255,93,108,0.25); border-color:var(--c-red); }
+
+/* ================================================================
+   BATTLE SCREEN
+   ================================================================ */
+.battle-topbar{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
+.battle-title{ font-family:var(--font-pixel); font-size:0.85rem; color:var(--c-gold); }
+
+.battle-layout{ display:grid; grid-template-columns:2fr 1fr; gap:18px; }
+@media(max-width:900px){ .battle-layout{ grid-template-columns:1fr; } }
+
+.battle-scene{
+  position:relative; min-height:300px; border:4px solid #000; box-shadow:0 0 0 3px var(--edge-red);
+  background-size:cover; background-position:center; overflow:hidden;
+}
+.hit-flash{ position:absolute; inset:0; background:rgba(255,93,108,0); pointer-events:none; transition:background 0.1s ease; z-index:5; }
+.hit-flash.on{ background:rgba(255,93,108,0.4); }
+
+.fighter{ position:absolute; display:flex; flex-direction:column; align-items:center; gap:8px; z-index:2; }
+.fighter.player{ left:6%; bottom:8%; }
+.fighter.enemy{ right:6%; top:12%; }
+.fighter-sprite{ font-size:3.8rem; filter:drop-shadow(3px 3px 0 rgba(0,0,0,0.6)); }
+.fighter.enemy .fighter-sprite{ transform:scaleX(-1); }
+.fighter-sprite.shake{ animation:pshake 0.4s steps(4); }
+.fighter-sprite.lunge{ animation:plunge 0.3s steps(3); }
+@keyframes pshake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-8px);} 75%{transform:translateX(8px);} }
+@keyframes plunge{ 0%{transform:translateY(0) scaleX(var(--sx,1));} 50%{transform:translateY(-12px) scaleX(var(--sx,1));} 100%{transform:translateY(0) scaleX(var(--sx,1));} }
+
+.fighter-panel{ min-width:150px; padding:6px 10px; background:rgba(0,0,0,0.65); border:2px solid #000; }
+.fighter-panel-name{ font-family:var(--font-pixel); font-size:0.5rem; display:flex; justify-content:space-between; margin-bottom:6px; }
+.hp-mini{ height:10px; background:#000; border:1px solid #000; box-shadow:inset 0 0 0 1px #333; overflow:hidden; margin-bottom:3px; }
+.hp-mini-fill{ height:100%; transition:width 0.4s steps(8); }
+.hp-mini-fill.p{ background:repeating-linear-gradient(90deg, var(--c-green) 0 4px, #279e5e 4px 8px); }
+.hp-mini-fill.e{ background:repeating-linear-gradient(90deg, var(--c-red) 0 4px, #b23744 4px 8px); }
+.hp-mini-text{ font-size:0.68rem; color:var(--text-dim); text-align:right; }
+
+.dmg-float{ position:absolute; font-family:var(--font-pixel); font-size:1rem; z-index:6; pointer-events:none; animation:floatUp 1s ease forwards; }
+.dmg-float.e{ color:var(--c-gold); }
+.dmg-float.p{ color:var(--c-red); }
+@keyframes floatUp{ 0%{opacity:1; transform:translateY(0);} 100%{opacity:0; transform:translateY(-46px);} }
+
+.battle-timer-wrap{ position:absolute; top:10px; left:50%; transform:translateX(-50%); text-align:center; z-index:3; }
+.timer-label{ font-family:var(--font-pixel); font-size:0.5rem; background:rgba(0,0,0,0.6); padding:5px 10px; border:2px solid #000; margin-bottom:8px; display:inline-block; }
+.timer-num-box{ font-family:var(--font-pixel); font-size:1.3rem; color:var(--c-gold); background:rgba(0,0,0,0.65); border:2px solid #000; padding:8px 14px; }
+
+.battle-message{
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) scale(0.8);
+  font-family:var(--font-pixel); font-size:1.2rem; z-index:7; opacity:0; pointer-events:none; text-shadow:3px 3px 0 #000;
+}
+.battle-message.show{ animation:msgPop 1s steps(8) forwards; }
+@keyframes msgPop{ 0%{opacity:0;} 20%{opacity:1; transform:translate(-50%,-50%) scale(1.1);} 35%{transform:translate(-50%,-50%) scale(1);} 80%{opacity:1;} 100%{opacity:0;} }
+
+.quiz-q-box{ font-family:var(--font-pixel); font-size:1.05rem; text-align:center; margin-bottom:18px; color:#fff; line-height:1.6; }
+.quiz-2x2{ display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:12px; max-width:520px; margin:0 auto; }
+@media(max-width:560px){ .quiz-2x2{ max-width:100%; } }
+.quiz-opt-p{
+  font-family:var(--font-pixel); font-size:0.95rem; text-align:center; padding:20px 10px;
+  background:rgba(255,255,255,0.05); border:2px solid #000; box-shadow:3px 3px 0 0 rgba(0,0,0,0.5); color:#fff; cursor:pointer;
+}
+.quiz-opt-p:hover{ background:rgba(124,77,255,0.25); }
+.quiz-opt-p.correct{ background:rgba(61,220,132,0.3); border-color:var(--c-green); }
+.quiz-opt-p.wrong{ background:rgba(255,93,108,0.3); border-color:var(--c-red); }
+
+.speed-box{ margin-top:16px; padding:10px 14px; background:rgba(255,210,63,0.08); border:2px solid var(--c-gold); font-size:0.95rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.speed-box b{ color:var(--c-gold); }
+
+.side-box-title{ font-family:var(--font-pixel); font-size:0.65rem; color:var(--c-cyan); margin-bottom:12px; }
+.battle-log{ display:flex; flex-direction:column-reverse; gap:6px; max-height:220px; overflow-y:auto; font-size:0.95rem; }
+.log-entry{ padding:6px 10px; background:rgba(255,255,255,0.04); border:1px solid #000; color:var(--text-mid); }
+.log-entry .crit{ color:var(--c-gold); }
+.log-entry .dp{ color:var(--c-green); }
+.log-entry .de{ color:var(--c-red); }
+
+/* ================================================================
+   MODAL — Victory / Defeat / Level Up
+   ================================================================ */
+.modal-overlay{ position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center; background:rgba(5,2,20,0.82); }
+.modal-overlay.show{ display:flex; }
+.modal-card{ text-align:center; padding:40px 30px; max-width:420px; }
+.modal-emoji{ font-size:3rem; margin-bottom:14px; }
+.modal-title{ font-family:var(--font-pixel); font-size:1.2rem; margin-bottom:12px; }
+.modal-title.win{ color:var(--c-green); }
+.modal-title.lose{ color:var(--c-red); }
+.modal-sub{ color:var(--text-mid); font-size:1.1rem; margin-bottom:18px; }
+.modal-rewards{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:22px; }
+.modal-actions{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+
+/* ================================================================
+   INVENTORY VIEW
+   ================================================================ */
+.badge-card{ text-align:center; padding:20px 14px; }
+.badge-emoji{ font-size:2.4rem; margin-bottom:10px; }
+.badge-name{ font-family:var(--font-pixel); font-size:0.6rem; color:#fff; margin-bottom:6px; }
+.badge-desc{ font-size:0.95rem; color:var(--text-dim); }
+.badge-card.locked{ opacity:0.4; filter:grayscale(1); }
+
+footer{ text-align:center; padding:36px 20px 50px; color:var(--text-dim); font-size:1rem; position:relative; z-index:1; }
+footer b{ color:var(--c-cyan); }
+
+@media(prefers-reduced-motion:reduce){ *{ animation-duration:0.01ms !important; } }
+</style>
+</head>
+<body>
+
+<div class="stars" aria-hidden="true"></div>
+<div class="skyline" aria-hidden="true"></div>
+
+<!-- ============================================================
+     HEADER + NAV
+     ============================================================ -->
+<header>
+  <div class="logo-box">
+    <div class="logo-title">⚔️ PYTHON QUEST</div>
+    <div class="logo-sub">ROAD TO CS CMU</div>
+  </div>
+  <nav>
+    <div class="nav-item active" id="nav-home" onclick="switchView('home')">HOME</div>
+    <div class="nav-item" id="nav-lesson" onclick="openCurrentLesson()">LESSON</div>
+    <div class="nav-item" id="nav-practice" onclick="goToSection('home','levelSelect')">PRACTICE</div>
+    <div class="nav-item" id="nav-ranking" onclick="goToSection('home','leaderboardSection')">RANKING</div>
+    <div class="nav-item" id="nav-inventory" onclick="switchView('inventory')">INVENTORY</div>
+  </nav>
+</header>
+
+<!-- mini HUD stat strip always visible -->
+<div id="miniHud">
+  <div class="mini-stat">🧑‍🎓 <b id="mhName">LUU</b></div>
+  <div class="mini-stat">LV <b id="mhLevel">1</b></div>
+  <div class="mini-stat">EXP <b id="mhExp">0/100</b></div>
+  <div class="mini-stat mini-hearts" id="mhHearts">❤❤❤❤❤</div>
+  <div class="mini-stat">🪙 <b id="mhCoins">250</b></div>
+  <div class="mini-stat">💎 <b id="mhGems">5</b></div>
+</div>
+
+<!-- ============================================================
+     VIEW: HOME
+     ============================================================ -->
+<div class="view active" id="view-home">
+  <div class="container">
+
+    <!-- Player Panel -->
+    <div class="pixel-panel edge-gold player-panel" style="margin-bottom:26px;">
+      <div class="avatar-box">🧑‍🎓</div>
+      <div class="player-info">
+        <div class="player-name-row">
+          <span class="player-name" id="ppName">LUU</span>
+          <span class="player-rank-tag" id="ppRank">BEGINNER</span>
+          <span class="player-level-tag" id="ppLevel">LV. 1</span>
+        </div>
+        <div class="pixel-bar"><div class="pixel-bar-fill exp" id="ppExpFill" style="width:0%"></div></div>
+        <div class="pixel-bar-label"><span id="ppExpText">EXP 0/100</span></div>
+        <div class="player-currencies">
+          <span class="currency-chip hp">❤ <span id="ppHp">5</span>/5 HP</span>
+          <span class="currency-chip">🪙 <span id="ppCoins">250</span> Coins</span>
+          <span class="currency-chip gem">💎 <span id="ppGems">5</span> Gems</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Lesson Card -->
+    <div class="grid grid-2" style="margin-bottom:26px;">
+      <div class="pixel-panel edge-cyan">
+        <div class="lesson-card-head">
+          <div>
+            <div class="chapter-tag" id="lessonChapterTag">CHAPTER 6: FUNCTION WIZARD</div>
+            <div class="section-sub" style="margin:6px 0 0;">เรียนรู้การสร้างและใช้งานฟังก์ชันใน Python</div>
+          </div>
+          <button class="pixel-btn cyan" onclick="openCurrentLesson()">▶ CONTINUE LEARNING</button>
+        </div>
+        <div class="pixel-bar"><div class="pixel-bar-fill" id="chapterProgFill" style="width:0%"></div></div>
+        <div class="pixel-bar-label" id="chapterProgText">ความคืบหน้า 0/5 หัวข้อ</div>
+        <div class="npc-row" style="margin:16px 0;">
+          <div class="npc-avatar sm">🧙‍♂️</div>
+          <div class="speech-bubble" id="homeWizardLine">
+            <span class="npc-name">MASTER PY</span>
+            กำลังรอสอนเธออยู่นะ มาเรียนต่อกันเถอะ!
+          </div>
+        </div>
+        <ul class="topic-list" id="homeTopicList"></ul>
+      </div>
+
+      <div class="pixel-panel edge-purple summary-box">
+        <div class="section-title" style="margin-bottom:2px;">🤖 AI SUMMARY</div>
+        <div class="section-sub" style="margin-bottom:8px;">เลือกหัวข้อแล้วให้ AI สรุปให้แบบย่อ</div>
+        <select class="summary-select" id="summaryTopicSelect">
+          <option value="variables">Variables</option>
+          <option value="ifelse">If / Else</option>
+          <option value="while">While Loop</option>
+          <option value="function" selected>Function</option>
+          <option value="list">List</option>
+        </select>
+        <button class="pixel-btn gold" onclick="generateSummary()">✨ GENERATE SUMMARY</button>
+        <div id="summaryOutput">กดปุ่ม "GENERATE SUMMARY" เพื่อให้ AI สรุปเนื้อหาให้ที่นี่...</div>
+      </div>
+    </div>
+
+    <!-- Level Select -->
+    <div id="levelSelect" style="margin-bottom:26px;">
+      <div class="section-title">⚔️ LEVEL SELECT</div>
+      <p class="section-sub">เลือกระดับความยากเพื่อเข้าสู่ฉากต่อสู้ pixel RPG</p>
+      <div class="grid grid-4" id="levelGrid"></div>
+    </div>
+
+    <!-- TOI Practice -->
+    <div style="margin-bottom:26px;">
+      <div class="section-title">🏁 TOI PRACTICE</div>
+      <p class="section-sub">ฝึกโจทย์แนวแข่งขัน TOI-Zero / TOI Beginner แบ่งตามระดับ</p>
+      <div class="grid grid-3" id="toiGrid"></div>
+    </div>
+
+    <!-- Recent Activity + Leaderboard -->
+    <div class="grid grid-2">
+      <div class="pixel-panel edge-green">
+        <div class="section-title">📜 RECENT ACTIVITY</div>
+        <div class="activity-list" id="activityList"></div>
+      </div>
+      <div class="pixel-panel edge-gold" id="leaderboardSection">
+        <div class="section-title">🏆 LEADERBOARD</div>
+        <div id="leaderboardList"></div>
+      </div>
+    </div>
+
+  </div>
+  <footer>⚔️ <b>PYTHON QUEST: ROAD TO CS CMU</b> — เกมเรียน Python เพื่อพา Luu ไปให้ถึงฝัน 🎓</footer>
+</div>
+
+<!-- ============================================================
+     VIEW: LESSON PAGE
+     ============================================================ -->
+<div class="view" id="view-lesson">
+  <div class="container">
+    <button class="pixel-btn ghost sm" onclick="switchView('home')" style="margin-bottom:18px;">← BACK TO HOME</button>
+    <div class="pixel-panel edge-cyan" style="margin-bottom:20px;">
+      <div class="chapter-tag" id="lessonPageTitle">CHAPTER 6: FUNCTION WIZARD</div>
+      <p class="section-sub" style="margin-top:8px;">อ่านเนื้อหาแต่ละหัวข้อ ลองโค้ดตัวอย่าง แล้วทำ Mini Quiz ท้ายบท</p>
+    </div>
+
+    <div class="pixel-panel edge-gold npc-intro-panel">
+      <div class="npc-row">
+        <div class="npc-avatar">🧙‍♂️</div>
+        <div class="speech-bubble">
+          <span class="npc-name">MASTER PY · NPC WIZARD</span>
+          <span id="wizardIntroText">ยินดีต้อนรับสู่บทเรียนนี้! ข้าจะพาเธอไปทำความรู้จักกับหัวข้อต่างๆ ทีละหัวข้อ ลองเปิดอ่านแต่ละบล็อกด้านล่างดูนะ</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="topicBlocks"></div>
+
+    <div class="pixel-panel edge-purple" style="margin-top:24px;">
+      <div class="section-title">📝 MINI QUIZ</div>
+      <div id="miniQuizContainer"></div>
+      <button class="pixel-btn green" onclick="markChapterComplete()" style="margin-top:10px;">✅ MARK AS COMPLETE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW: BATTLE SCREEN
+     ============================================================ -->
+<div class="view" id="view-battle">
+  <div class="container">
+    <div class="battle-topbar">
+      <button class="pixel-btn ghost sm" onclick="exitBattle()">← BACK</button>
+      <div class="battle-title" id="battleTitle">LEVEL 1 · EASY</div>
+      <div></div>
+    </div>
+
+    <div class="battle-layout">
+      <div>
+        <div class="battle-scene pixel-panel" id="battleScene" style="padding:0;">
+          <div class="hit-flash" id="hitFlash"></div>
+
+          <div class="battle-timer-wrap">
+            <div class="timer-label" id="timerModeLabel">QUIZ MODE · 30s</div>
+            <div class="timer-num-box" id="timerNum">30</div>
+          </div>
+
+          <div class="fighter player">
+            <span class="fighter-sprite" id="playerSprite">🧑‍🎓</span>
+            <div class="fighter-panel">
+              <div class="fighter-panel-name">LUU <span id="playerLvTag">LV1</span></div>
+              <div class="hp-mini"><div class="hp-mini-fill p" id="playerHpFill" style="width:100%"></div></div>
+              <div class="hp-mini-text" id="playerHpText">50/50</div>
+            </div>
+          </div>
+
+          <div class="fighter enemy">
+            <span class="fighter-sprite" id="enemySprite">🟢</span>
+            <div class="fighter-panel">
+              <div class="fighter-panel-name" id="enemyNameTag">SLIME</div>
+              <div class="hp-mini"><div class="hp-mini-fill e" id="enemyHpFill" style="width:100%"></div></div>
+              <div class="hp-mini-text" id="enemyHpText">60/60</div>
+            </div>
+          </div>
+
+          <div class="battle-message" id="battleMessage"></div>
+        </div>
+
+        <div class="pixel-panel edge-purple" style="margin-top:18px;">
+          <div class="quiz-q-box" id="quizQuestion">5 + 5 = ?</div>
+          <div class="quiz-2x2" id="quizOptions"></div>
+          <div class="speed-box">
+            <span>SPEED BONUS: <b id="speedBonusLabel">-</b></span>
+            <span>CRIT CHANCE: <b id="critChanceLabel">-</b></span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <div class="pixel-panel edge-cyan">
+          <div class="side-box-title">📖 BATTLE LOG</div>
+          <div class="battle-log" id="battleLog"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW: INVENTORY
+     ============================================================ -->
+<div class="view" id="view-inventory">
+  <div class="container">
+    <div class="section-title">🎒 INVENTORY</div>
+    <p class="section-sub">ไอเทมและเหรียญตราที่เธอสะสมได้ระหว่างการผจญภัย</p>
+    <div class="grid grid-4" style="margin-bottom:30px;">
+      <div class="pixel-panel edge-gold badge-card"><div class="badge-emoji">🪙</div><div class="badge-name" id="invCoins">250 COINS</div><div class="badge-desc">ใช้ปลดล็อกไอเทมในร้านค้า</div></div>
+      <div class="pixel-panel edge-cyan badge-card"><div class="badge-emoji">💎</div><div class="badge-name" id="invGems">5 GEMS</div><div class="badge-desc">เงินตราหายากจากด่านพิเศษ</div></div>
+      <div class="pixel-panel edge-green badge-card"><div class="badge-emoji">🧪</div><div class="badge-name" id="invPotions">0 POTIONS</div><div class="badge-desc">ฟื้นฟู HP ก่อนเข้าสู่การต่อสู้</div></div>
+      <div class="pixel-panel edge-red badge-card"><div class="badge-emoji">❤</div><div class="badge-name" id="invHp">5/5 HP</div><div class="badge-desc">พลังชีวิตปัจจุบันของ Luu</div></div>
+    </div>
+
+    <div class="section-title">🏅 BADGES</div>
+    <div class="grid grid-4" id="badgeGrid"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: Victory / Defeat
+     ============================================================ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="pixel-panel edge-gold modal-card">
+    <div class="modal-emoji" id="modalEmoji">🎉</div>
+    <div class="modal-title win" id="modalTitle">VICTORY!</div>
+    <p class="modal-sub" id="modalSub">เธอเอาชนะศัตรูได้แล้ว!</p>
+    <div class="modal-rewards" id="modalRewards"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   STATE + PROGRESS SAVE (localStorage)
+   ================================================================ */
+const DEFAULT_STATE = {
+  name: "Luu",
+  level: 1,
+  exp: 0,
+  expMax: 100,
+  coins: 250,
+  gems: 5,
+  potions: 0,
+  hp: 5,
+  rank: "Beginner",
+  completedTopics: [],     // เช่น ["6.1","6.2"]
+  completedChapters: [],   // เช่น [6]
+  quizScores: {},          // { "levelId": bestScorePct }
+  activity: [
+    { text: "เข้าสู่ระบบรายวัน", exp: 20 },
+    { text: "เรียนบท 6.2 จบ", exp: 30 },
+    { text: "ทำแบบฝึกหัด Level 1", exp: 50 },
+  ],
+};
+
+let state = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem('pythonQuestState');
+    if(raw){
+      const parsed = JSON.parse(raw);
+      return Object.assign({}, DEFAULT_STATE, parsed);
+    }
+  } catch(e){ console.warn('โหลด progress ไม่สำเร็จ', e); }
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function saveState(){
+  try{ localStorage.setItem('pythonQuestState', JSON.stringify(state)); }
+  catch(e){ console.warn('บันทึก progress ไม่สำเร็จ', e); }
+}
+
+function gainExp(amount){
+  state.exp += amount;
+  while(state.exp >= state.expMax){
+    state.exp -= state.expMax;
+    state.level += 1;
+    state.expMax = Math.round(state.expMax * 1.2);
+    if(state.level >= 5) state.rank = "Adventurer";
+    if(state.level >= 10) state.rank = "Code Knight";
+  }
+  saveState();
+  renderPlayerStats();
+}
+function gainCoins(amount){ state.coins += amount; saveState(); renderPlayerStats(); }
+function gainGems(amount){ state.gems += amount; saveState(); renderPlayerStats(); }
+function loseHp(){ if(state.hp > 0){ state.hp -= 1; saveState(); renderPlayerStats(); } }
+
+function logActivity(text, exp){
+  state.activity.unshift({ text, exp });
+  state.activity = state.activity.slice(0, 8);
+  saveState();
+  renderActivity();
+}
+
+/* ================================================================
+   PAGE NAVIGATION — สลับ view โดยไม่โหลดหน้าใหม่
+   ================================================================ */
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navMap = { home:'nav-home', lesson:'nav-lesson', inventory:'nav-inventory' };
+  if(navMap[name]) document.getElementById(navMap[name]).classList.add('active');
+  if(name === 'inventory') renderInventory();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function goToSection(viewName, sectionId){
+  switchView(viewName);
+  setTimeout(() => {
+    const el = document.getElementById(sectionId);
+    if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  }, 80);
+}
+
+/* ================================================================
+   LESSON DATA — เนื้อหาบทเรียน (mock)
+   ================================================================ */
+const currentChapter = {
+  id: 6,
+  title: "CHAPTER 6: FUNCTION WIZARD",
+  topics: [
+    { id:"6.1", title:"6.1 ความหมายของ Function",
+      content:"Function คือกลุ่มคำสั่งที่ถูกรวมไว้ด้วยกันเพื่อทำงานอย่างใดอย่างหนึ่ง ช่วยให้เราเขียนโค้ดซ้ำได้โดยไม่ต้องพิมพ์ใหม่ทุกครั้ง ทำให้โปรแกรมอ่านง่ายและดูแลรักษาง่ายขึ้น",
+      code:"def greet():\n    print(\"Hello, Luu!\")\n\ngreet()" },
+    { id:"6.2", title:"6.2 การสร้างและเรียกใช้ Function",
+      content:"เราสร้างฟังก์ชันด้วยคำสั่ง def ตามด้วยชื่อฟังก์ชันและวงเล็บ แล้วเขียนคำสั่งที่ต้องการภายใน เมื่อจะใช้งานให้ 'เรียก' ฟังก์ชันด้วยชื่อตามด้วยวงเล็บ",
+      code:"def add(a, b):\n    return a + b\n\nprint(add(2, 3))  # 5" },
+    { id:"6.3", title:"6.3 Parameters",
+      content:"Parameter คือค่าที่เราส่งเข้าไปในฟังก์ชันเพื่อให้ฟังก์ชันทำงานกับค่านั้นๆ ทำให้ฟังก์ชันยืดหยุ่นและใช้ซ้ำได้กับหลายค่า",
+      code:"def greet(name):\n    print(\"Hi\", name)\n\ngreet(\"Luu\")\ngreet(\"Ploy\")" },
+    { id:"6.4", title:"6.4 Return Value",
+      content:"คำสั่ง return ใช้ส่งค่าผลลัพธ์กลับออกจากฟังก์ชัน เพื่อนำไปใช้ต่อในส่วนอื่นของโปรแกรม ต่างจาก print ที่แค่แสดงผลแต่ไม่ส่งค่ากลับ",
+      code:"def square(x):\n    return x * x\n\nresult = square(4)\nprint(result)  # 16" },
+    { id:"6.5", title:"6.5 Scope ของตัวแปร",
+      content:"ตัวแปรที่สร้างภายในฟังก์ชันจะมีขอบเขต (scope) อยู่แค่ในฟังก์ชันนั้น ไม่ส่งผลกับตัวแปรชื่อเดียวกันที่อยู่ภายนอกฟังก์ชัน",
+      code:"x = 10\n\ndef show():\n    x = 5\n    print(x)  # 5\n\nshow()\nprint(x)  # 10" },
+  ],
+  miniQuiz: [
+    { q:"คำสั่งใดใช้นิยามฟังก์ชันใน Python?", options:["func","define","def","function"], correct:2 },
+    { q:"def add(a,b):\n  return a+b\nprint(add(2,3))", options:["23","5","a+b","Error"], correct:1 },
+    { q:"คำสั่งใดใช้ส่งค่ากลับออกจากฟังก์ชัน?", options:["print","return","yield","exit"], correct:1 },
+  ],
+};
+
+/* ================================================================
+   AI SUMMARY GENERATOR (mock — แยกฟังก์ชันไว้เผื่อเชื่อม API จริงภายหลัง)
+   ================================================================ */
+const MOCK_SUMMARIES = {
+  variables: "ตัวแปร (Variables) คือชื่อที่ใช้อ้างอิงถึงค่าข้อมูลในหน่วยความจำ เช่น x = 5 หมายถึงเก็บเลข 5 ไว้ในชื่อ x เราสามารถเปลี่ยนค่าตัวแปรได้ตลอดเวลา และ Python จะรู้ชนิดข้อมูลโดยอัตโนมัติจากค่าที่กำหนด",
+  ifelse: "if/else ใช้ควบคุมทิศทางการทำงานของโปรแกรมตามเงื่อนไข ถ้าเงื่อนไขเป็นจริง โปรแกรมจะทำคำสั่งใน if ถ้าเป็นเท็จจะไปทำคำสั่งใน else แทน ช่วยให้โปรแกรมตัดสินใจได้เหมือนมนุษย์",
+  while: "while loop ใช้ทำคำสั่งซ้ำไปเรื่อยๆ ตราบใดที่เงื่อนไขยังเป็นจริง ต้องระวังเรื่องการอัปเดตตัวแปรเงื่อนไขภายในลูป ไม่เช่นนั้นอาจเกิด infinite loop ที่ไม่มีวันจบ",
+  function: "Function คือการรวมกลุ่มคำสั่งไว้ในชื่อเดียว เพื่อเรียกใช้ซ้ำได้โดยไม่ต้องเขียนโค้ดใหม่ ฟังก์ชันสามารถรับค่าผ่าน parameter และส่งผลลัพธ์กลับด้วย return ช่วยให้โค้ดเป็นระเบียบและดูแลง่ายขึ้นมาก",
+  list: "List คือโครงสร้างข้อมูลที่เก็บค่าหลายๆ ค่าไว้ในตัวแปรเดียว เข้าถึงแต่ละค่าได้ด้วย index เริ่มจาก 0 สามารถเพิ่ม (append) ลบ หรือแก้ไขค่าภายใน list ได้ตลอดเวลา เหมาะกับการเก็บข้อมูลเป็นชุด",
+};
+
+function generateSummary(){
+  const topic = document.getElementById('summaryTopicSelect').value;
+  const output = document.getElementById('summaryOutput');
+  output.innerHTML = '<span class="ai-loading">🤖 AI กำลังสรุปเนื้อหาให้...</span>';
+
+  // จำลองการเรียก AI API (เผื่อเชื่อมของจริงภายหลัง เปลี่ยน setTimeout เป็น fetch ได้เลย)
+  setTimeout(() => {
+    output.textContent = MOCK_SUMMARIES[topic] || "ยังไม่มีสรุปสำหรับหัวข้อนี้";
+  }, 900);
+}
+
+/* ================================================================
+   LEVEL SELECT + TOI DATA
+   ================================================================ */
+const QUESTION_BANKS = {
+  easy: [
+    { q:"print(1 + 1)", options:["1","2","11","Error"], correct:1 },
+    { q:"x = 5\nprint(x)", options:["5","x","Error","None"], correct:0 },
+    { q:"score = 10\nscore += 5\nprint(score)", options:["10","15","5","Error"], correct:1 },
+  ],
+  normal: [
+    { q:"age = 17\nif age >= 18:\n  print('Adult')\nelse:\n  print('Minor')", options:["Adult","Minor","17","Error"], correct:1 },
+    { q:"for i in range(3):\n  print(i)", options:["0 1 2","1 2 3","0 1 2 3","Error"], correct:0 },
+    { q:"money = 100\nmoney /= 3\nprint(money)", options:["33","33.3...","Error","100"], correct:1 },
+  ],
+  hard: [
+    { q:"i = 0\nwhile i < 3:\n  print(i)\n  i += 1", options:["0 1 2","1 2 3","infinite loop","Error"], correct:0 },
+    { q:"def add(a, b):\n  return a + b\nprint(add(2, 3))", options:["23","5","Error","a+b"], correct:1 },
+    { q:"lst = [1,2,3]\nlst.append(4)\nprint(lst)", options:["[1,2,3]","[4,1,2,3]","[1,2,3,4]","Error"], correct:2 },
+  ],
+  expert: [
+    { q:"def square(x):\n  return x*x\nprint(square(4))", options:["8","16","4","Error"], correct:1 },
+    { q:"lst = [5,2,9,1]\nprint(max(lst))", options:["5","9","1","Error"], correct:1 },
+    { q:"x = 10\ndef show():\n  x = 5\n  print(x)\nshow()\nprint(x)", options:["5 5","10 10","5 10","10 5"], correct:2 },
+  ],
+};
+
+const LEVELS = [
+  { id:"easy",   label:"LEVEL 1", diff:"EASY",   desc:"พื้นฐาน 10 ข้อ",  monster:"🟢", enemyName:"Slime",         enemyHp:60,  color:"green" },
+  { id:"normal", label:"LEVEL 2", diff:"NORMAL", desc:"ปานกลาง 20 ข้อ", monster:"👺", enemyName:"Goblin",        enemyHp:90,  color:"cyan"  },
+  { id:"hard",   label:"LEVEL 3", diff:"HARD",   desc:"ค่อนข้างยาก 30 ข้อ", monster:"👹", enemyName:"Orc Warrior",  enemyHp:130, color:"gold"  },
+  { id:"expert", label:"LEVEL 4", diff:"EXPERT", desc:"ยากมาก 50 ข้อ",  monster:"🐉", enemyName:"Ancient Dragon", enemyHp:180, color:"red"   },
+];
+
+const TOI_SETS = [
+  { id:"A1", title:"TOI-ZERO A1", desc:"ฝึกโจทย์พื้นฐานสุด เหมาะเริ่มต้น เน้นเงื่อนไขและลูปง่ายๆ",
+    sample:"โจทย์: รับตัวเลขจากผู้ใช้ แล้วบอกว่าเป็นเลขคู่หรือคี่\n\nInput: 7\nOutput: คี่" },
+  { id:"A2", title:"TOI-ZERO A2", desc:"โจทย์ระดับกลาง เริ่มมีลูปสะสมค่าและเงื่อนไขซ้อนกัน",
+    sample:"โจทย์: รับค่า n แล้วหาผลรวมของเลข 1 ถึง n\n\nInput: 5\nOutput: 15" },
+  { id:"A3", title:"TOI BEGINNER A3", desc:"โจทย์แข่งขันจริง เริ่มมี list และการเปรียบเทียบหลายค่า",
+    sample:"โจทย์: รับตัวเลข 5 ตัว แล้วหาค่ามากที่สุด\n\nInput: 3 8 1 9 4\nOutput: 9" },
+];
+
+const LEADERBOARD_MOCK = [
+  { name:"Ploy", level:12, score:1450 },
+  { name:"Nut",  level:10, score:1200 },
+  { name:"Fah",  level:9,  score:980  },
+  { name:"Bank", level:6,  score:600  },
+  { name:"Gift", level:5,  score:430  },
+];
+
+const BADGES = [
+  { emoji:"💯", name:"FIRST 100%", desc:"เคลียร์ด่านแรกเต็ม 100%", unlocked:true },
+  { emoji:"🐍", name:"PYTHON STARTER", desc:"เริ่มต้นสายภาษา Python", unlocked:true },
+  { emoji:"⚡", name:"TOI CHALLENGER", desc:"พร้อมลุยโจทย์แข่งขัน TOI", unlocked:false },
+  { emoji:"🎓", name:"CMU DREAMER", desc:"ก้าวแรกสู่รั้ว CS CMU", unlocked:false },
+];
+
+/* ================================================================
+   RENDER: HOME SECTIONS
+   ================================================================ */
+function renderPlayerStats(){
+  // mini HUD
+  document.getElementById('mhName').textContent = state.name.toUpperCase();
+  document.getElementById('mhLevel').textContent = state.level;
+  document.getElementById('mhExp').textContent = state.exp + '/' + state.expMax;
+  document.getElementById('mhCoins').textContent = state.coins;
+  document.getElementById('mhGems').textContent = state.gems;
+  let hearts = '';
+  for(let i=0;i<5;i++) hearts += i < state.hp ? '❤' : '🖤';
+  document.getElementById('mhHearts').textContent = hearts;
+
+  // player panel
+  document.getElementById('ppName').textContent = state.name.toUpperCase();
+  document.getElementById('ppRank').textContent = state.rank.toUpperCase();
+  document.getElementById('ppLevel').textContent = 'LV. ' + state.level;
+  document.getElementById('ppExpFill').style.width = (state.exp/state.expMax*100) + '%';
+  document.getElementById('ppExpText').textContent = 'EXP ' + state.exp + '/' + state.expMax;
+  document.getElementById('ppHp').textContent = state.hp;
+  document.getElementById('ppCoins').textContent = state.coins;
+  document.getElementById('ppGems').textContent = state.gems;
+}
+
+function renderHomeLessonCard(){
+  const doneCount = currentChapter.topics.filter(t => state.completedTopics.includes(t.id)).length;
+  document.getElementById('lessonChapterTag').textContent = currentChapter.title;
+  document.getElementById('chapterProgFill').style.width = (doneCount/currentChapter.topics.length*100) + '%';
+  document.getElementById('chapterProgText').textContent = `ความคืบหน้า ${doneCount}/${currentChapter.topics.length} หัวข้อ`;
+  const wizardLine = document.getElementById('homeWizardLine');
+  if(doneCount === 0){
+    wizardLine.innerHTML = `<span class="npc-name">MASTER PY</span> กำลังรอสอนเธออยู่นะ มาเรียนต่อกันเถอะ!`;
+  } else if(doneCount < currentChapter.topics.length){
+    wizardLine.innerHTML = `<span class="npc-name">MASTER PY</span> เก่งมาก! เรียนไปแล้ว ${doneCount} หัวข้อ เหลืออีกนิดเดียวจบบทนี้แล้ว`;
+  } else {
+    wizardLine.innerHTML = `<span class="npc-name">MASTER PY</span> เธอจบบทนี้เรียบร้อยแล้ว! ไปลองต่อสู้ใน Level Select กันเถอะ`;
+  }
+
+  const list = document.getElementById('homeTopicList');
+  list.innerHTML = currentChapter.topics.map(t => {
+    const done = state.completedTopics.includes(t.id);
+    return `<li class="${done ? 'done' : ''}" onclick="openCurrentLesson('${t.id}')">
+      <span>${t.title}</span>
+      <span class="topic-check">${done ? '✅ DONE' : '▶ START'}</span>
+    </li>`;
+  }).join('');
+}
+
+function renderLevelSelect(){
+  const grid = document.getElementById('levelGrid');
+  grid.innerHTML = LEVELS.map(lv => `
+    <div class="pixel-panel edge-${lv.color} level-card">
+      <div class="level-monster">${lv.monster}</div>
+      <div class="level-name">${lv.label}<br>${lv.diff}</div>
+      <div class="level-desc">${lv.desc}</div>
+      <button class="pixel-btn ${lv.color === 'gold' ? 'gold' : (lv.color === 'red' ? 'red' : (lv.color === 'green' ? 'green' : 'cyan'))} sm" onclick="startBattle('${lv.id}')">START</button>
+    </div>
+  `).join('');
+}
+
+function renderToiGrid(){
+  const grid = document.getElementById('toiGrid');
+  grid.innerHTML = TOI_SETS.map(t => `
+    <div class="pixel-panel edge-green toi-card">
+      <div class="toi-title">${t.title}</div>
+      <div class="toi-desc">${t.desc}</div>
+      <button class="pixel-btn green sm" onclick="toggleToiSample('${t.id}')">VIEW SAMPLE</button>
+      <div class="toi-sample" id="toiSample-${t.id}">${t.sample}</div>
+    </div>
+  `).join('');
+}
+function toggleToiSample(id){
+  document.getElementById('toiSample-' + id).classList.toggle('show');
+}
+
+function renderActivity(){
+  const list = document.getElementById('activityList');
+  list.innerHTML = state.activity.map(a => `
+    <div class="activity-item"><span>${a.text}</span><span class="exp-gain">+${a.exp} EXP</span></div>
+  `).join('');
+}
+
+function renderLeaderboard(){
+  const myScore = state.level * 100 + state.exp;
+  const combined = [...LEADERBOARD_MOCK, { name: state.name, level: state.level, score: myScore, me:true }];
+  combined.sort((a,b) => b.score - a.score);
+
+  document.getElementById('leaderboardList').innerHTML = combined.map((p, i) => `
+    <div class="leaderboard-row ${p.me ? 'me' : ''}">
+      <span class="lb-rank">#${i+1}</span>
+      <span class="lb-name">${p.me ? '⭐ ' : ''}${p.name}</span>
+      <span class="lb-level">LV.${p.level}</span>
+      <span class="lb-exp">${p.score} pts</span>
+    </div>
+  `).join('');
+}
+
+function renderInventory(){
+  document.getElementById('invCoins').textContent = state.coins + ' COINS';
+  document.getElementById('invGems').textContent = state.gems + ' GEMS';
+  document.getElementById('invPotions').textContent = state.potions + ' POTIONS';
+  document.getElementById('invHp').textContent = state.hp + '/5 HP';
+
+  document.getElementById('badgeGrid').innerHTML = BADGES.map(b => `
+    <div class="pixel-panel ${b.unlocked ? 'edge-gold' : ''} badge-card ${b.unlocked ? '' : 'locked'}">
+      <div class="badge-emoji">${b.emoji}</div>
+      <div class="badge-name">${b.name}</div>
+      <div class="badge-desc">${b.desc}</div>
+    </div>
+  `).join('');
+}
+
+/* ================================================================
+   LESSON PAGE — accordion topics + copy code + mini quiz
+   ================================================================ */
+let pendingScrollTopicId = null;
+
+function openCurrentLesson(topicId){
+  pendingScrollTopicId = topicId || null;
+  renderLessonPage();
+  switchView('lesson');
+}
+
+function renderLessonPage(){
+  document.getElementById('lessonPageTitle').textContent = currentChapter.title;
+  document.getElementById('wizardIntroText').textContent =
+    `ยินดีต้อนรับสู่ ${currentChapter.title}! ข้าจะพาเธอไปทำความรู้จักกับหัวข้อต่างๆ ทีละหัวข้อ ลองเปิดอ่านแต่ละบล็อกด้านล่างดูนะ`;
+
+  const container = document.getElementById('topicBlocks');
+  container.innerHTML = currentChapter.topics.map(t => {
+    const done = state.completedTopics.includes(t.id);
+    return `
+    <div class="topic-block" id="block-${t.id}">
+      <div class="topic-block-head" onclick="toggleTopicBlock('${t.id}')">
+        <span>${t.title} ${done ? '✅' : ''}</span>
+        <span>▼</span>
+      </div>
+      <div class="topic-block-body">
+        <div class="npc-row">
+          <div class="npc-avatar sm">🧙‍♂️</div>
+          <div class="speech-bubble">
+            <span class="npc-name">MASTER PY</span>
+            ${t.content}
+          </div>
+        </div>
+        <div class="code-example">
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+<pre style="margin:0;">${t.code}</pre>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // mini quiz
+  const quizBox = document.getElementById('miniQuizContainer');
+  quizBox.innerHTML = currentChapter.miniQuiz.map((q, qi) => `
+    <div class="mini-quiz-q">
+      <p>${qi+1}. ${q.q}</p>
+      <div class="mini-quiz-opts">
+        ${q.options.map((opt, oi) => `<button class="mini-quiz-opt" data-correct="${oi===q.correct}" onclick="answerMiniQuiz(this)">${opt}</button>`).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  if(pendingScrollTopicId){
+    const id = pendingScrollTopicId;
+    pendingScrollTopicId = null;
+    setTimeout(() => {
+      const block = document.getElementById('block-' + id);
+      if(block){
+        block.classList.add('open');
+        block.scrollIntoView({behavior:'smooth', block:'start'});
+      }
+    }, 60);
+  }
+}
+
+function toggleTopicBlock(id){
+  document.getElementById('block-' + id).classList.toggle('open');
+}
+
+function copyCode(btn){
+  const code = btn.parentElement.querySelector('pre').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    const original = btn.textContent;
+    btn.textContent = 'COPIED!';
+    setTimeout(() => btn.textContent = original, 1200);
+  }).catch(() => { btn.textContent = 'ERROR'; });
+}
+
+function answerMiniQuiz(btn){
+  const group = btn.parentElement.querySelectorAll('.mini-quiz-opt');
+  const isCorrect = btn.dataset.correct === 'true';
+  group.forEach(b => b.style.pointerEvents = 'none');
+  if(isCorrect){
+    btn.classList.add('correct');
+  } else {
+    btn.classList.add('wrong');
+    group.forEach(b => { if(b.dataset.correct === 'true') b.classList.add('correct'); });
+  }
+}
+
+function markChapterComplete(){
+  currentChapter.topics.forEach(t => {
+    if(!state.completedTopics.includes(t.id)) state.completedTopics.push(t.id);
+  });
+  if(!state.completedChapters.includes(currentChapter.id)) state.completedChapters.push(currentChapter.id);
+  saveState();
+  gainExp(50);
+  gainCoins(30);
+  logActivity(`เรียนจบ ${currentChapter.title}`, 50);
+  renderHomeLessonCard();
+  switchView('home');
+}
+
+/* ================================================================
+   BATTLE SYSTEM
+   ================================================================ */
+let battle = null;
+
+function startBattle(levelId){
+  const lv = LEVELS.find(l => l.id === levelId);
+  if(!lv) return;
+
+  const playerMaxHp = 50 + (state.level - 1) * 5;
+
+  battle = {
+    levelId: lv.id,
+    playerHp: playerMaxHp,
+    playerMaxHp: playerMaxHp,
+    enemyHp: lv.enemyHp,
+    enemyMaxHp: lv.enemyHp,
+    pool: shuffleArray([...QUESTION_BANKS[lv.id]]),
+    qIndex: 0,
+    timer: null,
+    timeLeft: 30,
+    timeMax: 30,
+    answered: false,
+    over: false,
+    correctCount: 0,
+    totalAnswered: 0,
+  };
+
+  document.getElementById('battleTitle').textContent = `${lv.label} · ${lv.diff}`;
+  document.getElementById('enemyNameTag').textContent = lv.enemyName.toUpperCase();
+  document.getElementById('enemySprite').textContent = lv.monster;
+  document.getElementById('playerLvTag').textContent = 'LV' + state.level;
+  document.getElementById('battleLog').innerHTML = '';
+  addLog(`⚔️ ${lv.enemyName} ปรากฏตัว!`);
+
+  updateFighterBars();
+  loadNextQuestion();
+  switchView('battle');
+}
+
+function exitBattle(){
+  stopTimer();
+  switchView('home');
+}
+
+function shuffleArray(arr){
+  for(let i = arr.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function updateFighterBars(){
+  const pPct = Math.max(0, battle.playerHp/battle.playerMaxHp*100);
+  const ePct = Math.max(0, battle.enemyHp/battle.enemyMaxHp*100);
+  document.getElementById('playerHpFill').style.width = pPct + '%';
+  document.getElementById('enemyHpFill').style.width = ePct + '%';
+  document.getElementById('playerHpText').textContent = Math.max(0,battle.playerHp) + '/' + battle.playerMaxHp;
+  document.getElementById('enemyHpText').textContent = Math.max(0,battle.enemyHp) + '/' + battle.enemyMaxHp;
+}
+
+function addLog(html){
+  const log = document.getElementById('battleLog');
+  const entry = document.createElement('div');
+  entry.className = 'log-entry';
+  entry.innerHTML = html;
+  log.appendChild(entry);
+}
+
+function showBattleMessage(text, color){
+  const el = document.getElementById('battleMessage');
+  el.textContent = text;
+  el.style.color = color || '#ffd23f';
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+}
+
+function showDamageNumber(target, amount){
+  const scene = document.getElementById('battleScene');
+  const anchor = document.querySelector('.fighter.' + target);
+  const rect = anchor.getBoundingClientRect();
+  const sceneRect = scene.getBoundingClientRect();
+  const dmg = document.createElement('div');
+  dmg.className = 'dmg-float ' + (target === 'enemy' ? 'e' : 'p');
+  dmg.textContent = '-' + amount;
+  dmg.style.left = (rect.left - sceneRect.left + rect.width/2 - 10) + 'px';
+  dmg.style.top = (rect.top - sceneRect.top - 10) + 'px';
+  scene.appendChild(dmg);
+  setTimeout(() => dmg.remove(), 1000);
+}
+
+function flashHit(){
+  const flash = document.getElementById('hitFlash');
+  flash.classList.add('on');
+  setTimeout(() => flash.classList.remove('on'), 180);
+}
+function shakeSprite(target){
+  const sprite = document.getElementById(target === 'enemy' ? 'enemySprite' : 'playerSprite');
+  sprite.classList.remove('shake'); void sprite.offsetWidth; sprite.classList.add('shake');
+}
+function lungeSprite(target){
+  const sprite = document.getElementById(target === 'enemy' ? 'enemySprite' : 'playerSprite');
+  sprite.style.setProperty('--sx', target === 'enemy' ? '-1' : '1');
+  sprite.classList.remove('lunge'); void sprite.offsetWidth; sprite.classList.add('lunge');
+}
+
+/* ================================================================
+   TIMER SYSTEM
+   ================================================================ */
+function startTimer(maxSeconds, onExpire){
+  stopTimer();
+  battle.timeMax = maxSeconds;
+  battle.timeLeft = maxSeconds;
+  updateTimerUI();
+  battle.timer = setInterval(() => {
+    battle.timeLeft -= 1;
+    updateTimerUI();
+    if(battle.timeLeft <= 0){ stopTimer(); onExpire(); }
+  }, 1000);
+}
+function stopTimer(){ if(battle && battle.timer){ clearInterval(battle.timer); battle.timer = null; } }
+
+function updateTimerUI(){
+  document.getElementById('timerNum').textContent = battle.timeLeft;
+  const elapsed = battle.timeMax - battle.timeLeft;
+  const tier = getSpeedTier(elapsed);
+  document.getElementById('speedBonusLabel').textContent = tier.label + ' (' + tier.dmgMult + 'x)';
+  document.getElementById('critChanceLabel').textContent = Math.round(tier.critChance*100) + '%';
+}
+
+/* สูตรจำลอง: ตอบเร็ว = ดาเมจสูง + คริติคอลสูง */
+function getSpeedTier(elapsedSeconds){
+  if(elapsedSeconds <= 5)  return { label:'🔥 FAST', dmgMult:1.5, critChance:0.70 };
+  if(elapsedSeconds <= 15) return { label:'⚡ MEDIUM', dmgMult:1.2, critChance:0.35 };
+  return { label:'🐢 NORMAL', dmgMult:1.0, critChance:0.10 };
+}
+
+/* ================================================================
+   QUIZ SYSTEM (battle 2x2)
+   ================================================================ */
+function loadNextQuestion(){
+  if(!battle || battle.over) return;
+  battle.answered = false;
+  if(battle.qIndex >= battle.pool.length){
+    battle.pool = shuffleArray([...QUESTION_BANKS[battle.levelId]]);
+    battle.qIndex = 0;
+  }
+  const q = battle.pool[battle.qIndex];
+  document.getElementById('quizQuestion').textContent = q.q;
+
+  const order = shuffleArray(q.options.map((opt,i) => ({opt, isCorrect: i===q.correct})));
+  document.getElementById('quizOptions').innerHTML = order.map((o,idx) =>
+    `<button class="quiz-opt-p" data-correct="${o.isCorrect}" onclick="answerQuiz(this)">${String.fromCharCode(65+idx)}. ${o.opt}</button>`
+  ).join('');
+
+  document.getElementById('speedBonusLabel').textContent = '-';
+  document.getElementById('critChanceLabel').textContent = '-';
+
+  startTimer(30, () => { if(!battle.answered) handleWrongAnswer(true); });
+}
+
+function answerQuiz(btn){
+  if(!battle || battle.answered || battle.over) return;
+  battle.answered = true;
+  stopTimer();
+  battle.totalAnswered += 1;
+
+  const isCorrect = btn.dataset.correct === 'true';
+  const elapsed = battle.timeMax - battle.timeLeft;
+  const options = document.querySelectorAll('#quizOptions .quiz-opt-p');
+  options.forEach(o => o.style.pointerEvents = 'none');
+
+  if(isCorrect){
+    battle.correctCount += 1;
+    btn.classList.add('correct');
+    handleCorrectAnswer(elapsed);
+  } else {
+    btn.classList.add('wrong');
+    options.forEach(o => { if(o.dataset.correct === 'true') o.classList.add('correct'); });
+    handleWrongAnswer(false);
+  }
+}
+
+function handleCorrectAnswer(elapsed){
+  const tier = getSpeedTier(elapsed);
+  const isCrit = Math.random() < tier.critChance;
+  const baseDmg = Math.floor(Math.random()*8) + 10;
+  let dmg = Math.round(baseDmg * tier.dmgMult);
+  if(isCrit) dmg = Math.round(dmg * 1.5);
+
+  battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
+  updateFighterBars();
+  lungeSprite('player');
+  showDamageNumber('enemy', dmg);
+  showBattleMessage(isCrit ? 'CRITICAL HIT!' : 'CORRECT!', isCrit ? '#ff9ffb' : '#3ddc84');
+  addLog(`Luu โจมตี <span class="dp">${dmg}</span> damage ${isCrit ? '<span class="crit">CRITICAL!</span>' : ''}`);
+  gainExp(5);
+
+  if(battle.enemyHp <= 0){ battle.over = true; setTimeout(triggerVictory, 700); return; }
+  battle.qIndex += 1;
+  setTimeout(() => { if(!battle.over) loadNextQuestion(); }, 1200);
+}
+
+function handleWrongAnswer(wasTimeout){
+  const dmg = Math.floor(Math.random()*6) + 6;
+  battle.playerHp = Math.max(0, battle.playerHp - dmg);
+  updateFighterBars();
+  lungeSprite('enemy');
+  shakeSprite('player');
+  flashHit();
+  showDamageNumber('player', dmg);
+  showBattleMessage(wasTimeout ? 'TIME UP!' : 'WRONG!', '#ff5d6c');
+  addLog(`${wasTimeout ? '⏰ หมดเวลา! ' : ''}ศัตรูโจมตี <span class="de">${dmg}</span> damage`);
+
+  if(battle.playerHp <= 0){ battle.over = true; setTimeout(triggerDefeat, 700); return; }
+  battle.qIndex += 1;
+  setTimeout(() => { if(!battle.over) loadNextQuestion(); }, 1200);
+}
+
+/* ================================================================
+   UI UPDATE — Victory / Defeat modal + save quiz score
+   ================================================================ */
+function triggerVictory(){
+  stopTimer();
+  const lv = LEVELS.find(l => l.id === battle.levelId);
+  const scorePct = battle.totalAnswered ? Math.round(battle.correctCount / battle.totalAnswered * 100) : 100;
+  state.quizScores[lv.id] = Math.max(state.quizScores[lv.id] || 0, scorePct);
+
+  const rewardExp = 30 + (LEVELS.indexOf(lv) * 20);
+  const rewardCoins = 20 + (LEVELS.indexOf(lv) * 20);
+  gainExp(rewardExp);
+  gainCoins(rewardCoins);
+  if(lv.id === 'expert') gainGems(1);
+
+  logActivity(`เอาชนะ ${lv.enemyName} (${lv.diff})`, rewardExp);
+  saveState();
+
+  document.getElementById('modalEmoji').textContent = '🎉';
+  document.getElementById('modalTitle').className = 'modal-title win';
+  document.getElementById('modalTitle').textContent = 'VICTORY!';
+  document.getElementById('modalSub').textContent = `เธอเอาชนะ ${lv.enemyName} ได้แล้ว! คะแนนความแม่นยำ ${scorePct}%`;
+  document.getElementById('modalRewards').innerHTML = `
+    <span class="currency-chip">🪙 +${rewardCoins}</span>
+    <span class="currency-chip">✨ +${rewardExp} EXP</span>
+    ${lv.id === 'expert' ? '<span class="currency-chip gem">💎 +1</span>' : ''}`;
+  document.getElementById('modalActions').innerHTML = `<button class="pixel-btn gold" onclick="closeModalToHome()">BACK TO PRACTICE</button>`;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function triggerDefeat(){
+  stopTimer();
+  const lv = LEVELS.find(l => l.id === battle.levelId);
+  document.getElementById('modalEmoji').textContent = '💀';
+  document.getElementById('modalTitle').className = 'modal-title lose';
+  document.getElementById('modalTitle').textContent = 'DEFEAT...';
+  document.getElementById('modalSub').textContent = `${lv.enemyName} เอาชนะเธอได้ในครั้งนี้ ลองอีกครั้งนะ!`;
+  document.getElementById('modalRewards').innerHTML = '';
+  document.getElementById('modalActions').innerHTML = `
+    <button class="pixel-btn red" onclick="retryBattle()">RETRY</button>
+    <button class="pixel-btn ghost" onclick="closeModalToHome()">BACK TO PRACTICE</button>`;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function retryBattle(){
+  document.getElementById('modalOverlay').classList.remove('show');
+  startBattle(battle.levelId);
+}
+function closeModalToHome(){
+  document.getElementById('modalOverlay').classList.remove('show');
+  switchView('home');
+  renderAllHomeSections();
+}
+
+/* ================================================================
+   INIT
+   ================================================================ */
+function renderAllHomeSections(){
+  renderPlayerStats();
+  renderHomeLessonCard();
+  renderLevelSelect();
+  renderToiGrid();
+  renderActivity();
+  renderLeaderboard();
+}
+
+renderAllHomeSections();
+</script>
+</body>
+</html>
